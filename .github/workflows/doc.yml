@@ -4,9 +4,14 @@ on:
   push:
     branches: [master]
 
+permissions:
+  contents: read
+
 jobs:
   docs:
     runs-on: macos-15
+    permissions:
+      contents: write
     steps:
       - name: Checkout
         uses: actions/checkout@v4
