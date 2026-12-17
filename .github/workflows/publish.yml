@@ -3,12 +3,10 @@ name: Publish release
 # Triggered by pushing a version tag (e.g. `6.2.4`) to the repo, which happens
 # after the corresponding Release/X.Y.Z PR has been merged into master.
 #
-# One-time setup:
-#   1. A maintainer registers the publishing identity with CocoaPods trunk
-#      (`pod trunk register support@snowplow.io 'Snowplow Analytics Ltd'`),
-#      confirms via the emailed link, and copies the token from ~/.netrc.
-#   2. The token is added to the repository as the `COCOAPODS_TRUNK_TOKEN`
-#      secret. `GITHUB_TOKEN` (auto-provided) is used to create the release.
+# The tag itself is the Swift Package Manager release. This workflow only
+# creates the GitHub release. CocoaPods trunk is read-only, so nothing is
+# pushed there; the podspec remains for installs from a git tag, which is why
+# its version still has to match.
 
 on:
   push:
@@ -16,20 +14,18 @@ on:
       - '[0-9]+.[0-9]+.[0-9]+'
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   publish:
     name: Publish ${{ github.ref_name }}
-    runs-on: macos-15
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
     env:
       VERSION: ${{ github.ref_name }}
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: maxim-lobanov/setup-xcode@v1
-        with:
-          xcode-version: "16.4"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Verify podspec version matches tag
         run: |
@@ -45,14 +41,6 @@ jobs:
             echo "::error::Tag $VERSION does not match VERSION file ($file_version)"
             exit 1
           fi
-
-      - name: Lint podspec
-        run: pod lib lint --allow-warnings
-
-      - name: Publish to CocoaPods trunk
-        env:
-          COCOAPODS_TRUNK_TOKEN: ${{ secrets.COCOAPODS_TRUNK_TOKEN }}
-        run: pod trunk push SnowplowTracker.podspec --allow-warnings
 
       - name: Extract CHANGELOG entry for this version
         id: changelog

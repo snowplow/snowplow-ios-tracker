@@ -20,17 +20,29 @@ maintainers used to write by hand.
 3. The workflow will:
    - Bump `VERSION`, `SnowplowTracker.podspec`, and
      `Sources/Core/TrackerConstants.swift` to the version in the branch name.
-   - Ask Claude to draft the new `CHANGELOG` entry from the commits on the
-     branch (using the previous entry as a style example) and prepend it.
+   - Generate the new `CHANGELOG` entry from the commits on the branch and
+     prepend it.
    - Commit everything as `Prepare for X.Y.Z release` and push to the release
      branch.
-   - Ask Claude to draft the PR body — grouped under
+   - Generate the PR body, grouped under
      `**New features:** / **Improvements:** / **Bug fixes:**`, with
      `thanks to @user` attribution for external contributors only.
    - Open (or update) a PR titled `Release/X.Y.Z` against `master`.
 4. Review the PR. Edit the CHANGELOG entry or PR body in place if needed.
-   Merging the PR and tagging `X.Y.Z` on `master` runs the existing publish
-   path.
+5. Merge the PR and push the tag `X.Y.Z` on `master`. The tag is the release
+   for Swift Package Manager users, so check the commit before pushing it. It
+   also runs `publish.yml`, which creates the GitHub release.
+
+## CocoaPods
+
+CocoaPods trunk has been read-only since 2 December 2026, so 6.5.0 is the last
+version published there. `SnowplowTracker.podspec` stays in the repository, with
+its version bumped on each release, so that apps still on CocoaPods can install
+from a git tag:
+
+```ruby
+pod 'SnowplowTracker', :git => 'https://github.com/snowplow/snowplow-ios-tracker.git', :tag => 'X.Y.Z'
+```
 
 ## Re-running on the same branch
 
@@ -59,6 +71,5 @@ release branch.
 
 ## Requirements
 
-- `ANTHROPIC_API_KEY` secret must be set on the repository.
-- `GITHUB_TOKEN` (provided automatically) needs `contents: write` and
-  `pull-requests: write`, which the workflow declares.
+No repository secrets are needed. `GITHUB_TOKEN` (provided automatically) needs
+`contents: write` and `pull-requests: write`, which the workflow declares.
