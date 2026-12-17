@@ -22,7 +22,8 @@ let package = Package(
     targets: [
         .target(
             name: "SnowplowTracker",
-            path: "./Sources"),
+            path: "./Sources",
+            resources: [.copy("PrivacyInfo.xcprivacy")]),
         .testTarget(
             name: "Tests",
             dependencies: [
